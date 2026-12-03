@@ -1,7 +1,7 @@
 {
   "challenge_module": "Paper.Dasgupta2005.Spec",
   "solution_module": "Paper.Dasgupta2005.Implementation",
-  "theorem_names": [],
+  "theorem_names": ["Paper.Dasgupta2005.algorithm_correct"],
   "definition_names": ["Paper.Dasgupta2005.algorithm"],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
 }

@@ -12,7 +12,8 @@ public import MemoryHierarchyApprox.Cost.Transfer
 
 Target: one memory link, serial transfer cost, factor four. The reduction from
 the paper's resource-allocation/caching setting to this graph model remains a
-proof obligation. The body is a Comparator definition hole, not a proved result.
+proof obligation. The two holes specify the program and its correctness theorem;
+neither is an implemented or proved result.
 -/
 
 @[expose] public section
@@ -22,10 +23,14 @@ open scoped NNReal
 
 namespace Paper.BarNoy2001
 
-/-- Supply a coherent, hardware-feasible factor-four memory-refinement algorithm
-for every feasible input, comparing with every feasible competitor refinement. -/
-noncomputable def algorithm (P V : Type) [Fintype V] :
-    ApproxAlgo 1 P V Cost.Transfer.serial (fun _ _ => 4) := by
+/-- The executable graph transformation, separate from its correctness proof. -/
+def algorithm (P V : Type) [Fintype V] (hw : Hierarchy 1) (original : TaskGraph 1 P V) :
+    Σ m, TaskGraph 1 P (Fin m) := by
+  sorry
+
+/-- Coherence, hardware feasibility, and factor-four approximation. -/
+theorem algorithm_correct (P V : Type) [Fintype V] :
+    IsApproxAlgo (algorithm P V) Cost.Transfer.serial (fun _ _ => 4) := by
   sorry
 
 end Paper.BarNoy2001

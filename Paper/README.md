@@ -56,9 +56,24 @@ avoids duplicating the formula in four papers; the base library does not import 
 
 ### What every implementation must provide
 
-Both files declare the same name, `Paper.<PaperName>.algorithm`. Its type is an
-`ApproxAlgo` with the paper's cost and factor. For every finite input graph and
-hardware instance with a feasible memory refinement, the implementation must:
+Each file has exactly two target declarations:
+
+```lean
+def algorithm (P V : Type) [Fintype V]
+    (hw : Hierarchy 1) (original : TaskGraph 1 P V) :
+    Σ m, TaskGraph 1 P (Fin m) := by
+  sorry
+
+theorem algorithm_correct (P V : Type) [Fintype V] :
+    IsApproxAlgo (algorithm P V) Cost.Transfer.serial (fun _ _ => 4) := by
+  sorry
+```
+
+This is the Bar-Noy target; the other papers change the parameters and factor.
+`algorithm` is the program, with no correctness proofs in its return value and
+no feasibility proof as an argument. `algorithm_correct` asserts
+`IsApproxAlgo` for that particular program. For every finite input graph and
+hardware instance with a feasible memory refinement, the theorem must establish:
 
 1. Return another finite task graph.
 2. Prove `original.IsMemRefinement output`: original work is preserved, only
@@ -76,25 +91,40 @@ Tensor sizes and capacities have no extra bounds beyond the shared model.
 Bandwidths are positive. The feasibility premise handles instances for which
 no coherent graph fitting the hardware exists.
 
+Algorithm entry points are ordinary `def`s: their solver code must compile.
+Mathematical costs and proof lemmas may use noncomputable definitions; selecting
+a solution by `Classical.choice` is not an executable algorithm implementation.
+Conditions such as `ε > 0` and `k ≥ 1` are arguments to the correctness theorem,
+not the program. The plain definition can be inspected for algorithmic choices
+and complexity independently of the proof. Efficiency is not implied by
+`IsApproxAlgo` and remains an additional audit or complexity-proof obligation.
+
 ## Comparator boundary
 
 **`Implementation.lean` must not import `Spec.lean`, or vice versa.** They
-deliberately define the same target name in separate Lean environments.
+deliberately define the same two target names in separate Lean environments:
+`Paper.<PaperName>.algorithm` and `Paper.<PaperName>.algorithm_correct`.
 
-- `Spec.lean` fixes the required declaration type. Its `sorry` body is an
-  intentional Comparator definition hole, not a claimed proof.
-- `Implementation.lean` supplies that declaration. It may grow helper modules
+- `Spec.lean` fixes the program's type and the required correctness theorem.
+  Its two `sorry` bodies are intentional Comparator holes, not implemented or
+  proved results.
+- `Implementation.lean` supplies the program and proof. It may grow helper modules
   under `Implementation/` as the proofs grow.
-- `comparator.json` selects the two modules, the definition hole, and the exact
-  permitted axioms: `propext`, `Quot.sound`, and `Classical.choice`.
+- `comparator.json` lists `algorithm` in `definition_names`, `algorithm_correct`
+  in `theorem_names`, and the exact permitted axioms: `propext`, `Quot.sound`,
+  and `Classical.choice`.
 
 The implementation can use previously proved algorithms from other papers
 when needed—for example, a single-link algorithm in a multi-link construction.
 Its specification remains independent of those implementations.
 
-Comparator checks the declaration's type against the spec, rejects unapproved
-axioms, and kernel-checks the submitted definition. Since `ApproxAlgo` contains
-the correctness and approximation proofs, these are checked along with `solve`.
+Comparator checks the algorithm's type and the theorem's statement against the
+spec, rejects unapproved axioms, and kernel-checks the submitted definitions and
+proofs. The theorem must establish `IsApproxAlgo` for the submitted algorithm;
+a proof about a different function or a weaker guarantee does not satisfy it.
+Computability is also checked by the Lean compiler when building the ordinary
+`def` entry point; the `noncomputable` modifier is not a property of the type that
+Comparator compares, so both entry points must remain ordinary definitions.
 
 ## Build and check
 
@@ -120,7 +150,7 @@ for exports produced with the matching toolchain. This project was checked
 locally using Windows-produced exports and sandboxed Comparator in WSL; a normal
 Linux source build uses the command above.
 
-**Current status:** all four contract pairs typecheck. The implementation bodies
-are explicit `sorry` stubs, and actual Comparator rejects all four with
+**Current status:** all four contract pairs typecheck. Each implementation has
+exactly two explicit `sorry` stubs, and actual Comparator rejects all four with
 `Illegal axiom detected: 'sorryAx'`. A successful Lean build alone does not mean
 that a paper's algorithm or approximation bound has been proved.

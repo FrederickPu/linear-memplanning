@@ -23,8 +23,12 @@ open scoped NNReal
 
 namespace Paper.Dasgupta2005
 
-noncomputable def algorithm (k : ℕ) (_hk : 2 ≤ k) (P V : Type) [Fintype V] :
-    ApproxAlgo k P V Cost.Transfer.serial
+def algorithm (k : ℕ) (P V : Type) [Fintype V]
+    (hw : Hierarchy k) (original : TaskGraph k P V) : Σ m, TaskGraph k P (Fin m) := by
+  sorry
+
+theorem algorithm_correct (k : ℕ) (_hk : 2 ≤ k) (P V : Type) [Fintype V] :
+    IsApproxAlgo (algorithm k P V) Cost.Transfer.serial
       (fun _ _ => 8 * Real.nnabs (Real.log (k : ℝ))) := by
   sorry
 

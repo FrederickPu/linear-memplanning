@@ -22,8 +22,12 @@ open scoped NNReal
 
 namespace Paper.Bansal2012
 
-noncomputable def algorithm (P V : Type) [Fintype V] (ε : ℝ≥0) (_hε : 0 < ε) :
-    ApproxAlgo 1 P V Cost.Transfer.serial (fun _ _ => 2 + ε) := by
+def algorithm (P V : Type) [Fintype V] (ε : ℝ≥0)
+    (hw : Hierarchy 1) (original : TaskGraph 1 P V) : Σ m, TaskGraph 1 P (Fin m) := by
+  sorry
+
+theorem algorithm_correct (P V : Type) [Fintype V] (ε : ℝ≥0) (_hε : 0 < ε) :
+    IsApproxAlgo (algorithm P V ε) Cost.Transfer.serial (fun _ _ => 2 + ε) := by
   sorry
 
 end Paper.Bansal2012

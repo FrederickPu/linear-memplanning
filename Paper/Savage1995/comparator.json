@@ -1,7 +1,7 @@
 {
   "challenge_module": "Paper.Savage1995.Spec",
   "solution_module": "Paper.Savage1995.Implementation",
-  "theorem_names": [],
+  "theorem_names": ["Paper.Savage1995.algorithm_correct"],
   "definition_names": ["Paper.Savage1995.algorithm"],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
 }

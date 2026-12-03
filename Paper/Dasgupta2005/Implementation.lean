@@ -9,7 +9,7 @@ public import MemoryHierarchyApprox.Cost.Transfer
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-! Pending implementation. Keep this import tree independent of `Spec`.
-Comparator must reject the target until its implementation hole is filled. -/
+The two pending holes are the algorithm and its separate correctness theorem. -/
 
 @[expose] public section
 
@@ -18,8 +18,12 @@ open scoped NNReal
 
 namespace Paper.Dasgupta2005
 
-noncomputable def algorithm (k : ℕ) (_hk : 2 ≤ k) (P V : Type) [Fintype V] :
-    ApproxAlgo k P V Cost.Transfer.serial
+def algorithm (k : ℕ) (P V : Type) [Fintype V]
+    (hw : Hierarchy k) (original : TaskGraph k P V) : Σ m, TaskGraph k P (Fin m) := by
+  sorry
+
+theorem algorithm_correct (k : ℕ) (_hk : 2 ≤ k) (P V : Type) [Fintype V] :
+    IsApproxAlgo (algorithm k P V) Cost.Transfer.serial
       (fun _ _ => 8 * Real.nnabs (Real.log (k : ℝ))) := by
   sorry
 

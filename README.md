@@ -71,7 +71,7 @@ topological execution, starting with empty memory.
 ## What is approximated?
 
 Each paper defines **its own cost on graphs** and proves an approximation factor
-for its memory-planning algorithm. The shared interface is `ApproxAlgo`:
+for a separately defined algorithm. The predicate `IsApproxAlgo` states:
 
 ```text
 cost(planned graph) ≤ N × cost(any feasible memory refinement of the same input)
@@ -81,15 +81,24 @@ The algorithm must produce a coherent refinement that fits the hardware.
 Its guarantee applies to inputs for which such a refinement exists
 (`TaskGraph.MemFeasible`).
 
-For a paper-defined cost `paperCost`, a factor-four algorithm has type:
+The algorithm is a plain graph-to-graph function. Its correctness is a separate
+theorem; for example, a factor-four contract has this shape:
 
 ```lean
-ApproxAlgo k P V paperCost (fun _ _ => 4)
+def algorithm (hw : Hierarchy k) (original : TaskGraph k P V) :
+    Σ m, TaskGraph k P (Fin m) := by
+  sorry
+
+theorem algorithm_correct :
+    IsApproxAlgo algorithm paperCost (fun _ _ => 4) := by
+  sorry
 ```
 
 The shared formalism supplies graph semantics, coherence, hardware feasibility,
 and this approximation interface. Each paper supplies its cost, algorithm, and
-approximation proof.
+approximation proof. Feasibility is a premise of the guarantee, not an argument
+to the program. Keeping code separate makes its operations and running time
+auditable; the predicate itself does not assert an efficiency bound.
 
 ## Current implementation
 
@@ -105,13 +114,14 @@ a specification and a separate implementation entry point under `Paper/`:
 
 These are **proposed contracts**, with serial transfer cost as their objective.
 The individual algorithms and the reductions from the papers remain to be
-proved. Each implementation is currently an explicit hole that Comparator rejects.
+proved. Each implementation currently has two explicit holes—the algorithm and
+its correctness theorem—which Comparator rejects.
 See [paper contracts and the Comparator workflow](Paper/README.md).
 
 | File | Contents |
 | --- | --- |
 | [`Defs.lean`](MemoryHierarchyApprox/Defs.lean) | Hierarchy, unified task graph, memory semantics, coherence, and refinement |
-| [`Approx.lean`](MemoryHierarchyApprox/Approx.lean) | Generic cost signature, feasible inputs, and `ApproxAlgo` |
+| [`Approx.lean`](MemoryHierarchyApprox/Approx.lean) | Plain algorithm signature, graph costs, feasible inputs, and `IsApproxAlgo` |
 | [`Examples.lean`](MemoryHierarchyApprox/Examples.lean) | Correct transfer insertion and counterexamples involving overwrites, eviction, and missing ordering |
 | [`Cost/CriticalPath.lean`](MemoryHierarchyApprox/Cost/CriticalPath.lean) | Optional weighted-path lemmas for papers that need them |
 | [`Cost/Transfer.lean`](MemoryHierarchyApprox/Cost/Transfer.lean) | Optional transfer accounting selected by the four paper specs |
