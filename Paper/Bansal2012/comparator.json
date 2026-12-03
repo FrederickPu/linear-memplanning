@@ -1,0 +1,7 @@
+{
+  "challenge_module": "Paper.Bansal2012.Spec",
+  "solution_module": "Paper.Bansal2012.Implementation",
+  "theorem_names": [],
+  "definition_names": ["Paper.Bansal2012.algorithm"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

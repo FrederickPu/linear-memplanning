@@ -1,0 +1,7 @@
+{
+  "challenge_module": "Paper.BarNoy2001.Spec",
+  "solution_module": "Paper.BarNoy2001.Implementation",
+  "theorem_names": [],
+  "definition_names": ["Paper.BarNoy2001.algorithm"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

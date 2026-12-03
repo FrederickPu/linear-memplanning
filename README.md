@@ -93,8 +93,20 @@ approximation proof.
 
 ## Current implementation
 
-The shared foundations and checked examples are implemented. The individual
-paper algorithms and their approximation factors remain to be formalized.
+The shared foundations and checked examples are implemented. Each paper now has
+a specification and a separate implementation entry point under `Paper/`:
+
+| Paper | Target hierarchy | Target factor |
+| --- | --- | --- |
+| [Bar-Noy 2001](Paper/BarNoy2001/Spec.lean) | One link | `4` |
+| [Bansal 2012](Paper/Bansal2012/Spec.lean) | One link, `ε > 0` | `2 + ε` |
+| [Savage 1995](Paper/Savage1995/Spec.lean) | `k ≥ 1` links | `4k` |
+| [Dasgupta 2005](Paper/Dasgupta2005/Spec.lean) | `k ≥ 2` links | `8 · abs(ln k)` |
+
+These are **proposed contracts**, with serial transfer cost as their objective.
+The individual algorithms and the reductions from the papers remain to be
+proved. Each implementation is currently an explicit hole that Comparator rejects.
+See [paper contracts and the Comparator workflow](Paper/README.md).
 
 | File | Contents |
 | --- | --- |
@@ -102,6 +114,12 @@ paper algorithms and their approximation factors remain to be formalized.
 | [`Approx.lean`](MemoryHierarchyApprox/Approx.lean) | Generic cost signature, feasible inputs, and `ApproxAlgo` |
 | [`Examples.lean`](MemoryHierarchyApprox/Examples.lean) | Correct transfer insertion and counterexamples involving overwrites, eviction, and missing ordering |
 | [`Cost/CriticalPath.lean`](MemoryHierarchyApprox/Cost/CriticalPath.lean) | Optional weighted-path lemmas for papers that need them |
+| [`Cost/Transfer.lean`](MemoryHierarchyApprox/Cost/Transfer.lean) | Optional transfer accounting selected by the four paper specs |
+
+Each paper directory contains `Spec.lean`, `Implementation.lean`, and
+`comparator.json`. The two Lean modules have independent import trees;
+**the implementation does not import its spec**. Checks use `lake comparator`
+itself, with the standard Lean axioms as the explicit allowlist.
 
 ## Build
 
